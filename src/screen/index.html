@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1024px;
+    height: 758px;
+    overflow: hidden;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .status-bar {
+    height: 48px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #000;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .status-bar .date { flex: 1; }
+  .status-bar .brand { flex: 1; text-align: center; font-size: 16px; color: #666; }
+  .status-bar .meta { flex: 1; text-align: right; font-size: 14px; color: #333; }
+
+  .main {
+    display: flex;
+    height: 710px;
+  }
+
+  /* Left panel — Calendar */
+  .calendar-panel {
+    width: 560px;
+    border-right: 2px solid #000;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .calendar-panel h2 {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .week-grid {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .day-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 6px;
+    min-height: 48px;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .day-row.today {
+    background: #e0e0e0;
+    font-weight: 700;
+  }
+
+  .day-label {
+    width: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .day-date {
+    width: 30px;
+    font-size: 14px;
+    color: #666;
+    flex-shrink: 0;
+  }
+
+  .day-events {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-left: 8px;
+  }
+
+  .event-bar {
+    background: #333;
+    color: #fff;
+    padding: 2px 8px;
+    font-size: 13px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .event-bar.all-day {
+    background: #666;
+  }
+
+  .today-marker {
+    font-size: 12px;
+    color: #666;
+    margin-left: 4px;
+  }
+
+  .week-nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    font-size: 14px;
+    color: #666;
+  }
+
+  /* Right panel */
+  .right-panel {
+    width: 464px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Meals section */
+  .meals-section {
+    flex: 1;
+    padding: 12px 16px;
+    border-bottom: 1px solid #999;
+  }
+
+  .meals-section h2 {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .meal-slot {
+    display: flex;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .meal-slot:last-child { border-bottom: none; }
+
+  .meal-icon {
+    font-size: 22px;
+    width: 36px;
+    flex-shrink: 0;
+  }
+
+  .meal-info {
+    flex: 1;
+  }
+
+  .meal-label {
+    font-size: 13px;
+    color: #666;
+    text-transform: uppercase;
+  }
+
+  .meal-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .meal-empty {
+    font-size: 16px;
+    color: #999;
+    font-style: italic;
+  }
+
+  /* Upcoming events */
+  .upcoming-section {
+    padding: 12px 16px;
+    flex: 1;
+  }
+
+  .upcoming-section h2 {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .upcoming-event {
+    display: flex;
+    padding: 6px 0;
+    font-size: 15px;
+  }
+
+  .upcoming-event .time {
+    width: 80px;
+    color: #666;
+    flex-shrink: 0;
+  }
+
+  .upcoming-event .title {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  .no-events {
+    color: #999;
+    font-style: italic;
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="status-bar">
+  <div class="date" id="status-date">—</div>
+  <div class="brand">FridgeBoard</div>
+  <div class="meta">
+    <span id="status-battery"></span>
+    <span id="status-sync"></span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="calendar-panel">
+    <h2>Calendario Semanal</h2>
+    <div class="week-grid" id="week-grid"></div>
+    <div class="week-nav">
+      <span>◀ sem anterior</span>
+      <span>sem sig ▶</span>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="meals-section">
+      <h2 id="meals-title">Hoy — Comidas</h2>
+      <div id="meals-list"></div>
+    </div>
+    <div class="upcoming-section">
+      <h2>Próximos Eventos</h2>
+      <div id="upcoming-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SLOT_META = {
+  breakfast: { label: 'Desayuno', icon: '🌅' },
+  lunch:    { label: 'Comida',   icon: '🌞' },
+  dinner:   { label: 'Cena',     icon: '🌙' },
+};
+
+function render() {
+  const data = window.__DATA__;
+  if (!data) return;
+
+  // Status bar
+  document.getElementById('status-date').textContent = data.dayLabel || '—';
+
+  const batteryEl = document.getElementById('status-battery');
+  if (data.battery != null) {
+    batteryEl.textContent = '🔋 ' + data.battery + '%  ';
+  } else {
+    batteryEl.textContent = '';
+  }
+
+  const syncEl = document.getElementById('status-sync');
+  syncEl.textContent = data.lastSync ? ('⟳ ' + data.lastSync) : '';
+
+  // Calendar week grid
+  const grid = document.getElementById('week-grid');
+  grid.innerHTML = '';
+  (data.calendar || []).forEach((day) => {
+    const row = document.createElement('div');
+    row.className = 'day-row' + (day.isToday ? ' today' : '');
+
+    const label = document.createElement('div');
+    label.className = 'day-label';
+    label.textContent = day.dayShort;
+    row.appendChild(label);
+
+    const dateNum = document.createElement('div');
+    dateNum.className = 'day-date';
+    dateNum.textContent = day.date ? day.date.slice(8) : '';
+    row.appendChild(dateNum);
+
+    const events = document.createElement('div');
+    events.className = 'day-events';
+    if (day.events && day.events.length) {
+      day.events.forEach((ev) => {
+        const bar = document.createElement('span');
+        bar.className = 'event-bar' + (ev.allDay ? ' all-day' : '');
+        bar.textContent = ev.allDay ? ev.title : (ev.time + ' ' + ev.title);
+        events.appendChild(bar);
+      });
+    } else {
+      const dash = document.createElement('span');
+      dash.style.color = '#ccc';
+      dash.textContent = '—';
+      events.appendChild(dash);
+    }
+    row.appendChild(events);
+
+    if (day.isToday) {
+      const marker = document.createElement('span');
+      marker.className = 'today-marker';
+      marker.textContent = '◀ hoy';
+      row.appendChild(marker);
+    }
+
+    grid.appendChild(row);
+  });
+
+  // Meals
+  const mealsList = document.getElementById('meals-list');
+  mealsList.innerHTML = '';
+  const todayMeals = (data.meals && data.meals[data.date]) || {};
+  ['breakfast', 'lunch', 'dinner'].forEach((slot) => {
+    const meta = SLOT_META[slot];
+    const meal = todayMeals[slot];
+
+    const el = document.createElement('div');
+    el.className = 'meal-slot';
+
+    const icon = document.createElement('div');
+    icon.className = 'meal-icon';
+    icon.textContent = meta.icon;
+    el.appendChild(icon);
+
+    const info = document.createElement('div');
+    info.className = 'meal-info';
+
+    const lbl = document.createElement('div');
+    lbl.className = 'meal-label';
+    lbl.textContent = meta.label;
+    info.appendChild(lbl);
+
+    const title = document.createElement('div');
+    title.className = meal && meal.title ? 'meal-title' : 'meal-empty';
+    title.textContent = meal && meal.title ? meal.title : 'Sin planificar';
+    info.appendChild(title);
+
+    el.appendChild(info);
+    mealsList.appendChild(el);
+  });
+
+  // Upcoming events
+  const upcomingList = document.getElementById('upcoming-list');
+  upcomingList.innerHTML = '';
+  if (data.nextEvents && data.nextEvents.length) {
+    data.nextEvents.forEach((ev) => {
+      const el = document.createElement('div');
+      el.className = 'upcoming-event';
+
+      const time = document.createElement('span');
+      time.className = 'time';
+      time.textContent = ev.label;
+      el.appendChild(time);
+
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = ev.title;
+      el.appendChild(title);
+
+      upcomingList.appendChild(el);
+    });
+  } else {
+    const noEv = document.createElement('div');
+    noEv.className = 'no-events';
+    noEv.textContent = 'Sin eventos próximos';
+    upcomingList.appendChild(noEv);
+  }
+}
+
+// Auto-render if data is already available
+if (window.__DATA__) render();
+</script>
+
+</body>
+</html>
